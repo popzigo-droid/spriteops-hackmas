@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SpriteOps v1.0.0 — Fly.io Sprites &amp; Micro-VM Fleet Supervisor</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" class="logo-bg" />
+            <path d="M8 10.5L14 7L20 10.5V17.5L14 21L8 17.5V10.5Z" class="logo-hex" />
+            <circle cx="14" cy="14" r="2.8" class="logo-core" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-row">
+              <span class="brand-title">SpriteOps</span>
+              <span class="pill pill-muted">v1.0.0</span>
+              <span class="pill pill-muted">MIT</span>
+              <span class="pill pill-muted">Zero-Dep</span>
+            </div>
+            <span class="brand-sub">Ephemeral Micro-VM &amp; Fly.io Sprites Supervisor</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="sse-badge" class="pill pill-sse">SSE: Connecting</span>
+          <span id="mode-badge" class="pill pill-mode">DRY-RUN</span>
+          <button id="btn-tick" type="button" class="btn btn-secondary">Simulate +1m</button>
+          <button id="btn-guard" type="button" class="btn btn-primary">Run Budget Guard</button>
+          <button id="btn-reset" type="button" class="btn btn-ghost">Reset</button>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Fleet telemetry summary">
+        <article class="card kpi-card">
+          <div class="kpi-label">Active Sandboxes</div>
+          <div class="kpi-value-row">
+            <span id="kpi-active" class="kpi-value">0 / 0</span>
+            <span id="kpi-burn" class="kpi-delta">$0.0000/h</span>
+          </div>
+          <div id="kpi-active-sub" class="kpi-sub">Scale-to-zero ready</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">Cycle Budget Meter</div>
+          <div class="kpi-value-row">
+            <span id="kpi-spend" class="kpi-value">$0.00</span>
+            <span id="kpi-cap" class="kpi-delta">/ $5.00 cap</span>
+          </div>
+          <progress id="budget-progress" class="meter" value="0" max="100"></progress>
+          <div id="kpi-budget-sub" class="kpi-sub">Circuit-breaker armed</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">Guard Projected Savings</div>
+          <div class="kpi-value-row">
+            <span id="kpi-savings" class="kpi-value">$0.00</span>
+            <span id="kpi-guard-status" class="pill pill-ok">OK</span>
+          </div>
+          <div id="kpi-savings-sub" class="kpi-sub">Remaining billing cycle estimate</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">Snapshot Drift Score</div>
+          <div class="kpi-value-row">
+            <span id="kpi-drift" class="kpi-value">0 / 100</span>
+            <span id="kpi-severity" class="pill pill-muted">NONE</span>
+          </div>
+          <div id="kpi-drift-sub" class="kpi-sub">Secret values strictly redacted</div>
+        </article>
+      </section>
+
+      <main class="main-grid">
+        <div class="col-left">
+          <section class="card panel panel-fleet">
+            <div class="panel-head">
+              <h2>Sandbox Fleet Telemetry</h2>
+              <span class="panel-meta">Idle threshold: <strong id="meta-idle-sec">300s</strong></span>
+            </div>
+            <div class="table-wrap">
+              <table class="fleet-table">
+                <thead>
+                  <tr>
+                    <th>Instance</th>
+                    <th>State</th>
+                    <th>Spec</th>
+                    <th>Idle</th>
+                    <th>Burn/h</th>
+                    <th>Connector</th>
+                    <th>Guard Action</th>
+                  </tr>
+                </thead>
+                <tbody id="fleet-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card panel panel-planner">
+            <div class="panel-head">
+              <h2>Deterministic Cost Planner</h2>
+              <span id="plan-verdict" class="pill pill-ok">ALLOWED</span>
+            </div>
+            <form id="planner-form" class="planner-grid">
+              <label class="field">
+                <span>Mode</span>
+                <select id="plan-mode" name="mode">
+                  <option value="sprites">sprites</option>
+                  <option value="machines">machines</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Instances</span>
+                <input id="plan-instances" name="instances" type="number" min="1" max="500" value="4" />
+              </label>
+              <label class="field">
+                <span>Active h/day</span>
+                <input id="plan-hours" name="activeHoursPerDay" type="number" min="0" max="24" step="0.5" value="2" />
+              </label>
+              <label class="field">
+                <span>Storage GB</span>
+                <input id="plan-storage" name="storageGb" type="number" min="0" max="500" step="0.5" value="2" />
+              </label>
+              <label class="field">
+                <span>Max USD Cap</span>
+                <input id="plan-max-usd" name="maxUsd" type="number" min="0" max="10000" step="0.5" value="10" />
+              </label>
+              <div class="field field-btn">
+                <button type="submit" class="btn btn-secondary btn-full">Compute</button>
+              </div>
+            </form>
+            <div id="plan-result" class="plan-result">
+              <div class="plan-metric">
+                <span class="pm-label">Est. 30d Total</span>
+                <span id="plan-total" class="pm-value">$0.00</span>
+              </div>
+              <div class="plan-metric">
+                <span class="pm-label">vs 24/7 Baseline</span>
+                <span id="plan-baseline" class="pm-value">$0.00</span>
+              </div>
+              <div class="plan-metric">
+                <span class="pm-label">Scale-to-Zero Save</span>
+                <span id="plan-save" class="pm-value pm-accent">0%</span>
+              </div>
+              <div class="plan-metric">
+                <span class="pm-label">Max Safe Fleet</span>
+                <span id="plan-safe" class="pm-value">4 inst</span>
+              </div>
+            </div>
+            <div id="plan-action" class="plan-action">Calculating reference estimate...</div>
+          </section>
+        </div>
+
+        <div class="col-right">
+          <section class="card panel panel-diff">
+            <div class="panel-head">
+              <h2>Snapshot Diff &amp; Secret Masking</h2>
+              <span id="diff-pair" class="panel-meta">snap-a -&gt; snap-b</span>
+            </div>
+            <div class="diff-summary" id="diff-summary"></div>
+            <div class="diff-block">
+              <div class="diff-block-title">Security Findings</div>
+              <ul id="diff-findings" class="list compact-list"></ul>
+            </div>
+            <div class="diff-block">
+              <div class="diff-block-title">Env Key Fingerprints (Values Never Exposed)</div>
+              <ul id="diff-env" class="list compact-list mono-list"></ul>
+            </div>
+          </section>
+
+          <section class="card panel panel-events">
+            <div class="panel-head">
+              <h2>Budget Guard Event Log</h2>
+              <span id="guard-cap-controls" class="inline-cap">
+                <label class="cap-label" for="guard-max-input">Cap $</label>
+                <input id="guard-max-input" class="cap-input" type="number" min="0" max="1000" step="0.5" value="5" />
+              </span>
+            </div>
+            <ul id="event-list" class="list event-list"></ul>
+          </section>
+
+          <section class="card panel panel-connector">
+            <div class="panel-head">
+              <h2>Sprites Connector Gateway</h2>
+              <span id="conn-badge" class="pill pill-ok">ZERO-SECRET</span>
+            </div>
+            <div class="connector-controls">
+              <select id="conn-provider" aria-label="Connector provider">
+                <option value="github">github</option>
+                <option value="slack">slack</option>
+                <option value="box">box</option>
+                <option value="openrouter">openrouter</option>
+              </select>
+              <input id="conn-connection-id" type="text" placeholder="conn-id (opt)" aria-label="Optional Sprites connection ID" />
+              <select id="conn-gateway" aria-label="Sprites gateway version">
+                <option value="v2">v2 internal</option>
+                <option value="v1">v1 sprites.dev</option>
+              </select>
+              <button id="btn-connector" type="button" class="btn btn-secondary">Call Gateway</button>
+            </div>
+            <div id="conn-output" class="conn-output mono">Gateway ready — zero credentials stored inside Sprite.</div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>SpriteOps v1.0.0 • Pure Node.js ESM • 0 runtime npm dependencies • Strict CSP</span>
+        <span>Local dry-run telemetry — no billable Fly.io mutations executed without explicit integration.</span>
+      </footer>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
