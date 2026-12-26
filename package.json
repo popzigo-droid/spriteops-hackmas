@@ -1,0 +1,54 @@
+{
+  "name": "spriteops",
+  "version": "1.0.0",
+  "description": "Zero-dependency ephemeral micro-VM & Fly.io Sprites fleet supervisor, snapshot differ, budget circuit-breaker, and live CSP-strict telemetry dashboard.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "spriteops": "./bin/spriteops.mjs"
+  },
+  "exports": {
+    "./planner": "./src/planner.mjs",
+    "./snapshot-diff": "./src/snapshotDiff.mjs",
+    "./budget-guard": "./src/budgetGuard.mjs",
+    "./connector": "./src/spritesConnector.mjs",
+    "./server": "./src/server.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "scripts",
+    "Dockerfile",
+    ".dockerignore",
+    "fly.toml",
+    "README.md",
+    "LICENSE",
+    "HACKMAS_SUBMISSION_GUIDE.md"
+  ],
+  "scripts": {
+    "start": "node bin/spriteops.mjs serve --host 127.0.0.1 --port 4180",
+    "demo": "node bin/spriteops.mjs demo --host 127.0.0.1 --port 4180",
+    "test": "node --test test/spriteops.test.mjs",
+    "verify": "node scripts/verify-and-bench.mjs",
+    "bench": "node scripts/verify-and-bench.mjs --bench-only",
+    "plan": "node bin/spriteops.mjs plan --mode sprites --instances 4 --active-hours 2 --max-usd 10",
+    "diff:demo": "node bin/spriteops.mjs snapshot-diff --demo",
+    "connector:demo": "node bin/spriteops.mjs connector --provider github --path user/repos"
+  },
+  "keywords": [
+    "fly-io",
+    "sprites",
+    "micro-vm",
+    "sandbox",
+    "devops",
+    "cost-control",
+    "snapshot-diff",
+    "zero-dependency",
+    "sse",
+    "cli"
+  ]
+}

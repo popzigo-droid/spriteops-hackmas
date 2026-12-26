@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+test
+scripts
+tmp
+coverage
+*.log
+*.zip
+*.mp4
+*.png
+*.md
+.env
+.env.*

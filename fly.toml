@@ -1,0 +1,37 @@
+# Fly.io configuration for SpriteOps v1.0.0
+# Optimized for minimal cost on $1 welcome credit: shared-cpu-1x, 256MB RAM, scale-to-zero.
+# Tip: run `fly launch --copy-config --no-deploy` to assign your own unique app name.
+app = "spriteops-dashboard"
+primary_region = "iad"
+kill_signal = "SIGINT"
+kill_timeout = 5
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  SPRITEOPS_MAX_USD = "5"
+  SPRITEOPS_IDLE_THRESHOLD_SEC = "300"
+  SPRITEOPS_CONNECTOR_LIVE = "0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "3s"
+    grace_period = "5s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "256mb"
